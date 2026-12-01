@@ -30,3 +30,8 @@ redirect_urls = [
   "https://alle-drops-quiz-app-502519175239.us-east1.run.app/api/auth/callback"
 ]
 
+
+[network_access]
+# Only outside origin the storefront/customer-account extensions call:
+# quiz-block iframe + script, quiz-history fetch to /api/me/assessments.
+allowed_sources = ["https://alle-drops-quiz-app-502519175239.us-east1.run.app"]
