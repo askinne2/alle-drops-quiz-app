@@ -1,5 +1,28 @@
 # HANDOFF — AlleDrops Symptom Quiz
 
+## 2026-12-01 — Shopify network_access declared and released (v28); IP allowlist enforced on Quiz Production; quiz-history and order-review blocks now placed on the live account pages
+
+**Now:** Both Shopify security deadlines are met for **AlleDrops Quiz Production**: the 12/8 network-access declaration and the 1/1 IP allowlist. The quiz loads on `alledrops.com/pages/allergy-quiz` ("Step 1 of 10"), and the ledger loads on `/account/profile` ("You haven't completed any symptom assessments yet."; checked in Dia as Andrew's personal customer). Cloud Run was **not redeployed**: this was config only. Store password still on. Session tab: AlleDrops Workspace → Sessions → 2026-12-01.
+
+**Network access (done, released).** `[network_access] allowed_sources = ["https://alle-drops-quiz-app-502519175239.us-east1.run.app"]` added to both `shopify.app.toml` and `shopify.app.alledrops-production.toml`. Re-grepped the extensions: the Cloud Run origin is the only outside origin (quiz-block iframe + script, quiz-history fetch); order-review-notice makes no calls. `shopify app config validate` passed for both configs. Commit `89e4e38`, PR #71 merged by Claude on Andrew's "merge it" (`3487fe2`). `shopify app deploy --config=alledrops-production --allow-updates` released **alledrops-quiz-production-28** (version id `1273856458753`, 12/1 4:07am CST). Shopify accepted the `*.run.app` origin, so the custom-domain fallback (LAUNCH-07) isn't needed for this. The version page shows `network_access.allowed_sources`.
+
+**IP allowlist (Quiz Production: enforced).** Dev Dashboard → AlleDrops Quiz Production → Settings → IP allowlist: network **AS396982**, limited to **United States**, Enforce on. Andrew clicked Enforce and Save; Settings shows "Enabled". It was proven before enforcing: neither app had any Admin API traffic in the last 30 days, so Claude sent one fake-data quiz submit to prod (`submission_id 01105557-…`, `AOD_E2E_ALLOWLIST`). That made 4 Admin API calls (findCustomer, createCustomer, getCustomerMetafield, setCustomerMetafields), and "Run test" showed **0 blocked**. AS15169 isn't needed.
+- **Cleanup done:** the test submission row was deleted from prod `alledrops_quiz` on Andrew's one-time approval (guarded transaction: 1 matched, `DELETE 1`, 0 remaining; access_log and files had 0 rows). The test Shopify customer `e2e+allowlist@example.com` was deleted by Andrew.
+
+**Which app owns which token (new finding).** `SHOPIFY_ADMIN_ACCESS_TOKEN`, used by `/api/me/assessments` to look up an email and by the submit fallback, belongs to **"Alledrops Quiz App"**, an app **created in the AOD store admin** (Settings → Apps → Develop apps). It is not a Dev Dashboard app, and Shopify exempts admin-created apps from the allowlist rule. The store has a second admin-created app, **"AlleDrops Quiz Worker"** (purpose unknown). The Dev Dashboard app also called "AlleDrops Quiz App" (`300077088769`) had no Admin API calls in the last 30 days and has **no allowlist**.
+
+**Bug found and fixed: ledger never showed on the live store.** Symptom: no quiz history anywhere in customer accounts. Cause: the active checkout/accounts configuration "Allergist on Demand configuration 2" (created 10/5 at cutover) never had our app blocks placed. The code was fine (both extensions are in v27/v28). Fix, with Andrew's OK: Customize → configuration 2 → Profile → Add block → **Quiz History** (top of Main); Order status → Add block → **Order review notice** (top of Main). Both saved. Rule: after any new checkout/accounts configuration, re-place the app blocks and load `/account/profile` to check.
+
+**Not done / not tested:** no real quiz completion → ledger row → PDF test on prod since the cutover. A shopper hasn't seen the Order review notice on a real order (only the editor preview). Theme-check warning `HardcodedRoutes` on `symptom-quiz.liquid:91` (`/account/login`), left alone.
+
+**Next steps, in order:**
+1. Decide whether to delete the unused Dev Dashboard app "AlleDrops Quiz App" (`300077088769`), or give it an allowlist (copy Production's: AS396982 + US) before 1/1 (~5 min).
+2. Ask what "AlleDrops Quiz Worker" (store-admin app) is for; delete it if nothing uses it (~5 min to check its last-used date).
+3. Launch-day test (already on the 11/24 list): a real quiz as a test customer → ledger row → PDF download, plus a test order to see the Order review notice (~20 min).
+4. Earlier items from 11/24 still stand: policy sign-off, old-domain forwarding, invoice at launch.
+
+---
+
 ## 2026-11-24 (session 2) — alledrops.com is the store address; GA4 + Search Console set up; policy Doc holds all 6 policies
 
 **Now:** Store is still behind its password. `https://alledrops.com` is the primary Shopify domain, HTTPS live (302 → `/password`); `allergist-on-demand.myshopify.com` 301s to it. GA4 tracking is connected but **no real hit verified** (password on; Claude can't enter it). allergistondemand.com and aod.services are **untouched** and still redirect to each other in a loop (checked with `curl -L`, 8 hops). No code changed; Cloud Run untouched. Session tab: AlleDrops Workspace → Sessions → 2026-11-24-2.
