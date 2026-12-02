@@ -1,28 +1,28 @@
 # Local development database
 
-How to reach Cloud SQL from a developer laptop, and the two traps that have cost this project
-multiple sessions.
+> **2026-12-02:** the dev Cloud SQL instance `alledrops-quiz-data` was deleted. Local development uses
+> a throwaway Postgres container. The proxy, role and password sections below are history.
 
 ## Quick start
 
 ```bash
-# 1. proxy — leave running in its own terminal
-cloud-sql-proxy --port 5436 alledrops-quiz:us-east1:alledrops-quiz-data
-
-# 2. app
+docker run -d --name aod-quiz-dev -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=alledrops_quiz_dev \
+  -p 5436:5432 postgres:18-alpine
+docker exec aod-quiz-dev psql -U postgres -d alledrops_quiz_dev -c "create role alledrops_app login"
+for f in migrations/*.sql; do
+  docker exec -i aod-quiz-dev psql -v ON_ERROR_STOP=1 -U postgres -d alledrops_quiz_dev < "$f"
+done
 SHOPIFY_APP_URL=http://localhost:3000 npx react-router dev
 ```
 
 `.env` needs:
 
 ```
-DATABASE_URL="postgresql://alledrops_dev:<password>@127.0.0.1:5436/alledrops_quiz_dev?sslmode=disable"
+DATABASE_URL="postgresql://postgres:dev@127.0.0.1:5436/alledrops_quiz_dev?sslmode=disable"
 ```
 
-`sslmode=disable` is correct here — the proxy terminates TLS to Cloud SQL.
-
-This is the kept 21 ads dev project (`alledrops-quiz`): test data only, no PHI. Production runs on
-Cloud Run in AOD's project (`aod-production-510006`) with its own roles. Never point local dev at it.
+Test data only. Production runs on Cloud Run in AOD's project (`aod-production-510006`). Never point
+local dev at it.
 
 ## Shopify sessions database
 
