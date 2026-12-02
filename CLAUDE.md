@@ -90,10 +90,10 @@ Custom domain (LAUNCH-07) is not yet in place; the app origin changes again then
 | Layer | Value |
 |---|---|
 | GCP project (dev) | `alledrops-quiz` (under `21adsmedia.com` org, Andrew's account) |
-| Cloud SQL instance | `alledrops-quiz-data` (Postgres 18, us-east1) |
+| Cloud SQL instance | none. `alledrops-quiz-data` was deleted 2026-12-02; local dev uses a Postgres container (`docs/local-dev-database.md`) |
 | Database | `alledrops_quiz_dev` |
 | App user | `alledrops_app` |
-| TLS mode | `ENCRYPTED_ONLY` — connect with `sslmode=no-verify` (dev) |
+| TLS mode | local container: `sslmode=disable` |
 
 Don't bake in 21adsmedia ownership anywhere in production paths.
 
@@ -129,7 +129,7 @@ scripts/
 └── e2e-test.ts                       # E2E bracket test suite — runs against the deployed Cloud Run app
 
 migrations/
-└── 001_create_submissions.sql        # Run in Cloud SQL Studio against alledrops_quiz_dev
+└── 001_create_submissions.sql        # Dev: run against the local alledrops_quiz_dev container
 ```
 
 ## Common commands
