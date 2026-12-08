@@ -115,7 +115,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       return jsonResponse({ error: "Could not save assessment" }, 500);
     }
     if (!known) {
-      console.warn("[submit] unknown consent version rejected:", quizData.consent_version.slice(0, 24));
+      console.warn("[submit] unknown consent version rejected:", JSON.stringify(quizData.consent_version.slice(0, 24)));
       return jsonResponse({ error: "Unknown consent version" }, 400);
     }
   }

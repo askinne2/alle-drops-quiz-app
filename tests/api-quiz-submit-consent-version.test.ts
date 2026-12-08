@@ -81,7 +81,7 @@ describe("submit consent_version check", () => {
     expect(await res.json()).toEqual({ error: "Unknown consent version" });
     expect(mockInsertSubmission).not.toHaveBeenCalled();
     const logged = JSON.stringify(spies.flatMap((s) => s.mock.calls));
-    expect(logged).toContain(label.slice(0, 24));
+    expect(logged).toContain(JSON.stringify(JSON.stringify(label.slice(0, 24))));
     expect(logged).not.toContain(label.slice(0, 25));
     expect(logged).not.toContain("consent-test@example.com");
     expect(logged).not.toContain("Test Patient");
@@ -98,7 +98,20 @@ describe("submit consent_version check", () => {
   it("non-string consent_version is treated as missing", async () => {
     const res = await call(payload({ consent_version: 123 }));
     expect(mockConsentVersionExists).not.toHaveBeenCalled();
-    expect(res.status).not.toBe(400);
+    expect(res.status).toBe(200);
+    expect(mockInsertSubmission).toHaveBeenCalledOnce();
+    expect(mockInsertSubmission.mock.calls[0][0]).toHaveProperty("consent_version", undefined);
+  });
+
+  it("rejected label is logged JSON-quoted so control characters cannot forge log lines", async () => {
+    mockConsentVersionExists.mockResolvedValue(false);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const res = await call(payload({ consent_version: "page\nFAKE LOG LINE" }));
+    expect(res.status).toBe(400);
+    const args = warn.mock.calls.flat();
+    expect(args).toContain(JSON.stringify("page\nFAKE LOG LINE"));
+    expect(args.some((a) => typeof a === "string" && a.includes("\n"))).toBe(false);
+    warn.mockRestore();
   });
 
   it("lookup throwing -> 500 Could not save assessment, no insert, code-only log", async () => {
