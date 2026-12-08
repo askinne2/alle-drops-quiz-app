@@ -247,9 +247,9 @@ export function QuizContainer() {
     }
 
     // Every part is complete — honour draft.step. consentChecked is intentionally never restored
-    // here (it stays false on every resumed session): CONSENT_VERSION has already been bumped
-    // twice this milestone, and a pre-checked box beside text the patient never re-read is a
-    // consent integrity problem, not a convenience. score/scoreBracket are recomputed via the
+    // here (it stays false on every resumed session): the consent version from getClientConsent()
+    // changes whenever staff edit the consent page, and a pre-checked box beside text the patient
+    // never re-read is a consent integrity problem, not a convenience. score/scoreBracket are recomputed via the
     // same chain goToConsent uses, never read off the draft — QuizDraft has no score field, so
     // there is nothing to restore. startTime is never touched here; its existing
     // useState(() => Date.now()) lazy initializer already gives every mount, resumed or not, a

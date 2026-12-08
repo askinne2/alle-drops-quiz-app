@@ -20,7 +20,7 @@ export async function getAdminClient(shop: string): Promise<AdminClient | null> 
     const result = await unauthenticated.admin(shop);
     return result.admin as unknown as AdminClient;
   } catch (authErr) {
-    console.warn("[submit] unauthenticated.admin failed, trying direct token:", (authErr as Error).message);
+    console.warn("[shopify-admin] unauthenticated.admin failed, trying direct token:", (authErr as Error).message);
     // Fall back to direct Admin API access token (works for single-shop deployments).
     const directToken = process.env.SHOPIFY_ADMIN_ACCESS_TOKEN;
     const directShop = process.env.SHOPIFY_SHOP_DOMAIN || shop;
