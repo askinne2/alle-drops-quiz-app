@@ -23,6 +23,14 @@ describe("migrations/006_create_consent_versions.sql", () => {
     }
   });
 
+  it("is run as postgres with no SET ROLE, so alledrops_app is not the owner (I4)", () => {
+    // An owner keeps UPDATE/DELETE/TRUNCATE regardless of GRANTs; the rows are only locked if
+    // alledrops_app is NOT the table owner.
+    expect(RAW).not.toMatch(/SET ROLE/i);
+    expect(RAW).toMatch(/as `?postgres`?/i);
+    expect(RAW).toMatch(/owner/i);
+  });
+
   it("documents manual-run instructions and an EXECUTED placeholder", () => {
     expect(RAW).toContain("gcloud sql backups");
     expect(RAW).toContain("EXECUTED");

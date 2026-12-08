@@ -10,8 +10,11 @@
 -- CREATE INDEX IF NOT EXISTS, one GRANT. It touches no existing table and rewrites no row.
 -- The grant is SELECT, INSERT only, so rows are locked once written.
 --
--- Run by hand as the owner (postgres), with the table created under `SET ROLE alledrops_app`
--- so its owner matches submissions (same pattern as 004_create_submission_files.sql):
+-- Run by hand as `postgres`, with NO role switch, so the table is owned by postgres and
+-- alledrops_app gets only the SELECT, INSERT grant below. Do not create it as alledrops_app:
+-- a table owner keeps every privilege on its own table (including the row-changing and
+-- row-removing ones) whatever is granted, so the rows would not be locked. This deliberately
+-- differs from 004_create_submission_files.sql. Steps:
 --   1. Take a NAMED ON-DEMAND Cloud SQL backup first and read it back via
 --      `gcloud sql backups list --instance=<instance> --project=<project>`. Record the
 --      backup ID/timestamp/status in the EXECUTED block below.
