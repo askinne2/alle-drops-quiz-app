@@ -27,6 +27,8 @@ import { validateQuizData, type QuizSubmissionData } from "../lib/quiz-validatio
 import { findOrCreateCustomer } from "../lib/shopify/customers";
 import { updateNonPhiQuizMetafields } from "../lib/shopify/metafields";
 import { insertSubmission } from "../lib/submissions";
+import { consentVersionExists } from "../lib/consent/store.server";
+import { CONSENT_VERSION } from "../lib/consent-version";
 import { getTrustedClientIp } from "../lib/client-ip";
 import { insertSubmissionFiles, type NewSubmissionFile } from "../lib/submission-files";
 import { getBucket, buildPermanentKey, copyObject, deleteObject, GCS_PENDING_PREFIX } from "../lib/storage/gcs";
@@ -97,6 +99,26 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     return jsonResponse({ error: validation.error }, 400);
   }
   const quizData = requestData as QuizSubmissionData;
+
+  // ---------- 1.5. Reject consent versions the server never issued ----------
+  // Missing / non-string consent_version is left alone (stale cached bundles insert with null).
+  // The legacy label is always valid; anything else must be a snapshotted consent_versions row.
+  if (typeof quizData.consent_version === "string" && quizData.consent_version !== CONSENT_VERSION) {
+    let known: boolean;
+    try {
+      known = await consentVersionExists(quizData.consent_version);
+    } catch (verErr) {
+      // Code only: pg messages can carry row data.
+      console.error("[submit] consent version lookup failed:", {
+        code: (verErr as { code?: string } | null)?.code ?? "unknown",
+      });
+      return jsonResponse({ error: "Could not save assessment" }, 500);
+    }
+    if (!known) {
+      console.warn("[submit] unknown consent version rejected:", quizData.consent_version.slice(0, 24));
+      return jsonResponse({ error: "Unknown consent version" }, 400);
+    }
+  }
 
   // ---------- 2. Resolve Shopify shop + customer (best effort) ----------
   const origin = request.headers.get("origin") || request.headers.get("referer") || "";
