@@ -1,5 +1,6 @@
 import type { LoaderFunctionArgs } from 'react-router'
 import { jsonForScript } from '~/lib/quiz/html-safe'
+import { resolveConsent } from '~/lib/consent/resolve.server'
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const url = new URL(request.url)
@@ -14,6 +15,11 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const shopDomain = url.searchParams.get('shop') ?? ''
   const tnProductHandle = url.searchParams.get('tnProduct') ?? ''
   const txProductHandle = url.searchParams.get('txProduct') ?? ''
+
+  // Consent text + version label: hidden Shopify page -> DB snapshot -> built-in. Never throws.
+  // resolveConsent reads the shop from SHOPIFY_SHOP_DOMAIN (the storefront block sends no ?shop=);
+  // the caller value is only a dev fallback. Already sanitized server-side.
+  const consent = await resolveConsent(shopDomain)
 
   // Per-response nonce for the inline config script. `jsonForScript` is what actually closes
   // CR-01; this is the second layer, so that a future value interpolated into this script without
@@ -61,6 +67,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       testOptionsRedirectUrl: ${jsonForScript(testOptionsRedirect)},
       tnProductHandle: ${jsonForScript(tnProductHandle)},
       txProductHandle: ${jsonForScript(txProductHandle)},
+      consent: ${jsonForScript({ html: consent.html, version: consent.version })},
     };
 
     if (window.self !== window.top) {

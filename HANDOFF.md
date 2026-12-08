@@ -1,5 +1,36 @@
 # HANDOFF — AlleDrops Symptom Quiz
 
+## 2026-12-08 — progress check: Dr. Sullivan's Appointly email changed and he reviewed the policies; status email sent to AOD
+
+**Now:** Store still behind its password (`alledrops.com` 302 → `/password`). No code changed, Cloud Run untouched, nothing in Shopify edited (read-only check in Dia). Andrew sent a status email 12/8 and we're waiting on AOD.
+
+**What moved since 12/1 (checked 12/8):**
+- **Appointly:** Dr. Sullivan's team email is now `ryan.sullivan@asallc.net`; it was `info@aod.services`. We don't know who changed it or when. Still on the **Free** plan, 1 booking, $0, so calendar sync and Meet links stay locked.
+- **Policies reviewed:** Dr. Sullivan emailed 11/25 on thread `1a20d458e8870c85`: he confirmed the ASA email, said he "reviewed the store policies," and left one Doc comment. The comment is on the Consent Text tab: verify "thousands of U.S. allergists" or use "many." No approvals and no edits in the Doc; it was last changed 11/25. All [brackets] are still open.
+- **Unchanged:** all 5 Shopify policies (Refund, Privacy, ToS, Shipping, Contact) still open with "DRAFT, NOT APPROVED," keep their brackets, and their lengths match the Doc tabs. Payments has no banners. Domains: alledrops.com is primary and the old domains aren't attached. Orders: only `#1001`, the 8/23/2025 $0 test order.
+- **New unknown: Shopify Legal Notice.** It's published and headed "LEGAL NOTICE - DRAFT, Last Updated: November 11, 2026." It lists a Chapel Hill, NC address, and the legal entity and phone fields are still in brackets. It's not in the Doc or any earlier handoff (11/2 said Legal notice was blank). We don't know who added it.
+
+**Email sent by Andrew 12/8, 10:40 UTC** (reply-all on `1a20d458e8870c85` to Dr. Sullivan, William and Robert; message `1a2553db5ba618ff`):
+- **Promise:** Andrew will change "thousands of U.S. allergists" to "many" on the consent form.
+- **What's left before launch:**
+  1. William or counsel fill in the policy blanks: entity name, address, patient email and phone, Privacy Officer, refund timing. Andrew then copies the final text into Shopify.
+  2. Robert turns on Appointly Pro; Dr. Sullivan's profile is ready for it.
+  3. William decides whether allergistondemand.com and aod.services should forward to alledrops.com.
+- **Question:** who added the Legal Notice?
+
+**Next steps, in order:**
+1. **Owed by us:** change "thousands of U.S. allergists" to "many" in the Doc's Consent Text tab (2 min). Checked 12/8: the phrase is **not** in the app. `ConsentStep.tsx:30` has a shorter off-label sentence with no count, so no code change and no `CONSENT_VERSION` bump (still `draft-2026-08-09`). Separate, same kind of claim: "AOD has helped thousands of patients" on `/pages/about-us` is still flagged in `docs/STOREFRONT_CONTENT_AUDIT.md:115`.
+2. Wait for AOD's reply: blanks, Pro, old domains, Legal Notice. No chase.
+3. When blanks arrive: paste the approved Doc text into Shopify policies and remove the DRAFT lines and brackets. The Legal Notice needs the same treatment once someone claims it (~30 min).
+4. Launch-day list from 12/1 and 11/24 still stands: test booking + test order, password off, sitemap, GA4 Realtime check, $1,800 invoice.
+
+
+**Editable consent page (branch phase-2-editable-consent-page)**
+
+Built: quiz consent text now resolves from a hidden Shopify Page (`patient-consent`) via the Admin API, sanitized to headings/paragraphs/lists/bold, snapshotted in a new `consent_versions` table (migration 006) with the built-in wording as fallback. The embed injects it, `ConsentStep` renders it and submits its version, and submit rejects versions the server never issued. New scope `read_online_store_pages` is in both toml files. Rollout steps: `docs/cloud-run.md` section 13 (Consent page). Nothing is deployed or migrated yet; the scope needs store approval and the page must be created first.
+
+---
+
 ## 2026-12-01 — Shopify network_access declared and released (v28); IP allowlist enforced on Quiz Production; quiz-history and order-review blocks now placed on the live account pages
 
 **Now:** Both Shopify security deadlines are met for **AlleDrops Quiz Production**: the 12/8 network-access declaration and the 1/1 IP allowlist. The quiz loads on `alledrops.com/pages/allergy-quiz` ("Step 1 of 10"), and the ledger loads on `/account/profile` ("You haven't completed any symptom assessments yet."; checked in Dia as Andrew's personal customer). Cloud Run was **not redeployed**: this was config only. Store password still on. Session tab: AlleDrops Workspace → Sessions → 2026-12-01.

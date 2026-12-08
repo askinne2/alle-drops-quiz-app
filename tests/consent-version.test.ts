@@ -16,8 +16,8 @@ describe('CONSENT_VERSION', () => {
     expect(CONSENT_VERSION).toMatch(/^(draft|v\d+\.\d+)-\d{4}-\d{2}-\d{2}$/)
   })
 
-  it('ConsentStep.tsx no longer renders the [PENDING] placeholder (non-vacuous)', () => {
-    const source = readFileSync('app/components/quiz/ConsentStep.tsx', 'utf8')
+  it('builtin.ts no longer renders the [PENDING] placeholder (non-vacuous)', () => {
+    const source = readFileSync('app/lib/consent/builtin.ts', 'utf8')
     const count = (needle: string) => source.split(needle).length - 1
     // Assembled from fragments so this test's own prose cannot self-match a future repo-wide search.
     const placeholderNeedle = '[PEND' + 'ING'

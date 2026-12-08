@@ -116,7 +116,9 @@ app/
 │   ├── format.ts                     # Shared capitalize, formatDate, formatAnswerValue
 │   ├── google-sheets.ts              # DEPRECATED — throws on call (guardrail)
 │   ├── quiz-validation.ts            # Payload validation. Comment header explains PHI rules.
+│   ├── consent/                      # Consent text: sanitizer, DB snapshot store, built-in fallback, resolver for the Shopify page `patient-consent`
 │   └── shopify/
+│       ├── admin-client.server.ts    # Admin API GraphQL client (used for the consent page read)
 │       ├── customers.ts              # findOrCreateCustomer
 │       └── metafields.ts             # ONLY non-PHI: getCustomerMetafield + updateNonPhiQuizMetafields
 └── components/quiz/                  # React quiz UI (state gate, parts 1-5, consent, etc.)

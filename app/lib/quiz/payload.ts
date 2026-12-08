@@ -2,7 +2,7 @@ import { visibleAnswers } from "./schema";
 import { ALL_ITEMS, ALL_SCORED_QUESTIONS } from "./questions";
 import { calculateTotalScore, getScoreBracket, type ScoreBracket } from "./scoring";
 import { type QuizAnswers } from "./types";
-import { CONSENT_VERSION } from "../consent-version";
+import { getClientConsent } from "../consent/client-config";
 
 /**
  * Patient identity fields as held in `QuizContainer`'s `patientInfo` state (`PatientInfoValues`
@@ -111,6 +111,7 @@ export function buildSubmitPayload(input: SubmitPayloadInput): SubmitPayload {
     quiz_date: new Date().toISOString(),
     answers: visible,
     completion_time: Math.round((Date.now() - startTime) / 1000),
-    consent_version: CONSENT_VERSION,
+    // The version of the consent text the patient is shown now (resumed sessions re-read it).
+    consent_version: getClientConsent().version,
   };
 }
