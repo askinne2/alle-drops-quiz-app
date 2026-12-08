@@ -50,4 +50,20 @@ describe('sanitizeConsentHtml', () => {
     expect(sanitizeConsentHtml('<!-- x --><P>Hi</P>')).toBe('<p>Hi</p>')
     expect(sanitizeConsentHtml('<p>a</p><SCRIPT>alert(1)')).toBe('<p>a</p>')
   })
+
+  describe('adversarial regressions (M6)', () => {
+    // Any "<" in the output must open or close a bare allowlisted tag.
+    const STRAY_LT = /<(?!\/?(h2|h3|h4|p|ul|ol|li|strong|em|b|i|br)>)/
+
+    it.each([
+      '<p title="a>b" onclick=alert(1)>x</p>',
+      '<p/onmouseover=x>hi</p>',
+      '<scr<script>ipt>alert(1)</scr</script>ipt>',
+      '<svg><script>alert(1)</script></svg>x',
+      '<img/src=x onerror=alert(1)>',
+    ])('%s yields only bare allowlisted tags', (input) => {
+      const out = sanitizeConsentHtml(input)
+      expect(out).not.toMatch(STRAY_LT)
+    })
+  })
 })
