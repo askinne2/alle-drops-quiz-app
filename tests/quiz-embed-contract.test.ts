@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -26,6 +26,14 @@ import { join } from 'node:path'
  * liquid-block-contract.test.ts. When removing one, describe it in prose — do not quote it
  * verbatim, not even to explain the fix. The assertions are the single source of truth.
  */
+
+vi.mock('../app/lib/consent/resolve.server', () => ({
+  resolveConsent: vi.fn(async (shop: string) => ({
+    html: shop.includes('CONSENT') ? '<p>a</p></scr' + 'ipt><scr' + 'ipt>alert(1)</scr' + 'ipt>' : '<p>ok</p>',
+    version: 'page-2026-12-08-abcdef01',
+    source: 'shopify',
+  })),
+}))
 
 const EMBED = readFileSync(join(process.cwd(), 'app', 'routes', 'quiz-embed.tsx'), 'utf-8')
 
@@ -157,5 +165,20 @@ describe('quiz-embed loader output with hostile query params (CR-01)', () => {
     const a = (await render({})).csp.match(/'nonce-([a-f0-9]+)'/)![1]
     const b = (await render({})).csp.match(/'nonce-([a-f0-9]+)'/)![1]
     expect(a).not.toBe(b)
+  })
+})
+
+describe('quiz-embed consent injection', () => {
+  it('injects consent into AlleDropsQuizConfig via jsonForScript', () => {
+    expect(EMBED).toMatch(/consent:\s*\$\{jsonForScript\(/)
+  })
+
+  it('a consent html containing a script close tag cannot break out', async () => {
+    const { loader } = await import('../app/routes/quiz-embed')
+    const request = new Request('https://x.run.app/quiz-embed?shop=CONSENT.myshopify.com')
+    const html = await ((await loader({ request } as never)) as Response).text()
+    expect(html.split('<scr' + 'ipt').length - 1).toBe(2)
+    expect(html.split('</scr' + 'ipt>').length - 1).toBe(2)
+    expect(html).toContain('page-2026-12-08-abcdef01')
   })
 })
