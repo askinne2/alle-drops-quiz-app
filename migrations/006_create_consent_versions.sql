@@ -1,0 +1,45 @@
+-- migrations/006_create_consent_versions.sql
+-- Creates consent_versions: one LOCKED, immutable row per distinct sanitized consent text
+-- pulled from the hidden Shopify consent Page. Each submission records a version label; this
+-- table lets that label always resolve back to the exact text the patient saw.
+--
+-- Consent text is not PHI (it is the clinic's own legal copy), but the table lives in the
+-- alledrops_quiz database alongside PHI and is granted accordingly.
+--
+-- This migration is ADDITIVE and NON-DESTRUCTIVE: one CREATE TABLE IF NOT EXISTS, one
+-- CREATE INDEX IF NOT EXISTS, one GRANT. It touches no existing table and rewrites no row.
+-- The grant is SELECT, INSERT only, so rows are locked once written.
+--
+-- Run by hand as the owner (postgres), with the table created under `SET ROLE alledrops_app`
+-- so its owner matches submissions (same pattern as 004_create_submission_files.sql):
+--   1. Take a NAMED ON-DEMAND Cloud SQL backup first and read it back via
+--      `gcloud sql backups list --instance=<instance> --project=<project>`. Record the
+--      backup ID/timestamp/status in the EXECUTED block below.
+--   2. Run this file in ONE transaction against the target database.
+--   3. Read back with `\d consent_versions` and confirm the grants.
+-- Ordering: additive, so it may run before or after the app deploy; the app falls back to the
+-- bundled consent text while the table is absent.
+--
+-- ============================================================================================
+-- EXECUTED: (not yet run)
+--   Environment / database:
+--   Date:
+--   Backup ID / status:
+--   Executed by:
+--   Notes:
+-- ============================================================================================
+
+CREATE TABLE IF NOT EXISTS consent_versions (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  version         TEXT NOT NULL UNIQUE,
+  sha256          TEXT NOT NULL UNIQUE,
+  html            TEXT NOT NULL,
+  shopify_page_id TEXT NOT NULL,
+  page_updated_at TIMESTAMPTZ NOT NULL,
+  first_seen_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS consent_versions_first_seen_at_idx
+  ON consent_versions (first_seen_at DESC);
+
+GRANT SELECT, INSERT ON consent_versions TO alledrops_app;
