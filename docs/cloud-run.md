@@ -369,3 +369,18 @@ Checks:
 5. Repo cleanup: delete `fly.toml`, `dbsetup.js`, `litestream.yml`; update `CLAUDE.md`.
 6. Access hygiene: reduce Andrew's roles on `aod-production-510006` to deploy-only (no DB password,
    no accessor on DB secrets), per Playbook Part E.5.
+
+## 13. Consent page
+
+The quiz consent text comes from a hidden Shopify Page (handle `patient-consent`), read through the Admin API and snapshotted into the PHI database (`consent_versions`). Built-in wording (`app/lib/consent/builtin.ts`) is the last-resort fallback. Roll out in this order; nothing here has been run yet.
+
+1. Ship the new scope: `shopify app deploy --config=alledrops-production --allow-updates`. Then approve the scope update (`read_online_store_pages`) in the AOD store admin. Andrew tries as collaborator; if that is not possible, William or Robert approves.
+2. If the store-admin app "Alledrops Quiz App" is the token in use (secret `shopify-admin-access-token`), add `read_online_store_pages` to that app too.
+3. In the AOD store admin, create a page with handle `patient-consent` and set it to **Hidden** (not visible on the storefront). Paste today's wording from `BUILTIN_CONSENT_HTML` in `app/lib/consent/builtin.ts` so patients see no change at switch-over. Editor tip: keep to headings, paragraphs, lists and bold; anything else is stripped by the sanitizer.
+4. Merge the branch. Run `migrations/006_create_consent_versions.sql` on prod `alledrops_quiz` as the owner role (`postgres`), then record the run in the file header.
+5. Deploy from main: `gcloud run deploy alle-drops-quiz-app --source . --project aod-production-510006 --region us-east1`.
+6. Verify:
+   - the consent step shows the page text;
+   - edit one word on the page, reload after 60 seconds, and the new text shows;
+   - a test submit stores a `consent_version` that matches a row in `consent_versions`;
+   - delete the test submission afterwards.

@@ -24,6 +24,11 @@
 3. When blanks arrive: paste the approved Doc text into Shopify policies and remove the DRAFT lines and brackets. The Legal Notice needs the same treatment once someone claims it (~30 min).
 4. Launch-day list from 12/1 and 11/24 still stands: test booking + test order, password off, sitemap, GA4 Realtime check, $1,800 invoice.
 
+
+**Editable consent page (branch phase-2-editable-consent-page)**
+
+Built: quiz consent text now resolves from a hidden Shopify Page (`patient-consent`) via the Admin API, sanitized to headings/paragraphs/lists/bold, snapshotted in a new `consent_versions` table (migration 006) with the built-in wording as fallback. The embed injects it, `ConsentStep` renders it and submits its version, and submit rejects versions the server never issued. New scope `read_online_store_pages` is in both toml files. Rollout steps: `docs/cloud-run.md` section 13 (Consent page). Nothing is deployed or migrated yet; the scope needs store approval and the page must be created first.
+
 ---
 
 ## 2026-12-01 — Shopify network_access declared and released (v28); IP allowlist enforced on Quiz Production; quiz-history and order-review blocks now placed on the live account pages

@@ -21,7 +21,7 @@ api_version = "2025-10"
   uri = "/webhooks/app/scopes_update"
 
 [access_scopes]
-scopes = "read_customers,write_customers"
+scopes = "read_customers,write_customers,read_online_store_pages"
 
 [auth]
 redirect_urls = [
