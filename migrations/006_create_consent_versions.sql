@@ -24,12 +24,14 @@
 -- bundled consent text while the table is absent.
 --
 -- ============================================================================================
--- EXECUTED: (not yet run)
---   Environment / database:
---   Date:
---   Backup ID / status:
---   Executed by:
---   Notes:
+-- EXECUTED: 2026-12-08
+--   Environment / database: prod, instance aod-production-510006:us-east1:aod-quiz-db, db alledrops_quiz
+--   Date: 2026-12-08 ~11:31 UTC, via cloud-sql-proxy, psql -1 (single transaction)
+--   Backup ID / status: 1796729449272, SUCCESSFUL, "pre-006-consent-versions" (read back via backups list)
+--   Executed by: Claude (Andrew's gcloud login, on Andrew's go-ahead), connected as postgres, no SET ROLE
+--   Notes: output CREATE TABLE / CREATE INDEX / GRANT. Read back: tableowner = postgres;
+--          \dp shows postgres=arwdDxtm, alledrops_app=ar (SELECT, INSERT only). Row count 0 before
+--          deploy of revision alle-drops-quiz-app-00009-h92.
 -- ============================================================================================
 
 CREATE TABLE IF NOT EXISTS consent_versions (

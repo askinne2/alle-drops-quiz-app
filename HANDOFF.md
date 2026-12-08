@@ -25,9 +25,19 @@
 4. Launch-day list from 12/1 and 11/24 still stands: test booking + test order, password off, sitemap, GA4 Realtime check, $1,800 invoice.
 
 
-**Editable consent page (branch phase-2-editable-consent-page)**
+**Editable consent page: LIVE (PR #75, merged `b818710`, deployed 12/8)**
 
-Built: quiz consent text now resolves from a hidden Shopify Page (`patient-consent`) via the Admin API, sanitized to headings/paragraphs/lists/bold, snapshotted in a new `consent_versions` table (migration 006) with the built-in wording as fallback. The embed injects it, `ConsentStep` renders it and submits its version, and submit rejects versions the server never issued. New scope `read_online_store_pages` is in both toml files. Rollout steps: `docs/cloud-run.md` section 13 (Consent page). Nothing is deployed or migrated yet; the scope needs store approval and the page must be created first.
+Built: quiz consent text now resolves from a hidden Shopify Page (`patient-consent`) via the Admin API, sanitized to headings/paragraphs/lists/bold, snapshotted in a new `consent_versions` table (migration 006) with the built-in wording as fallback. The embed injects it, `ConsentStep` renders it and submits its version, and submit rejects versions the server never issued. Shop comes from `SHOPIFY_SHOP_DOMAIN` (the storefront iframe sends no `?shop=`). Shopify read time-boxed at 2.5 s. Runbook: `docs/cloud-run.md` §13.
+
+Rollout done 12/8:
+1. Shopify app version `alledrops-quiz-production-29` released with `read_online_store_pages`; Andrew's collaborator login could approve it (Claude clicked Update on his OK).
+2. Hidden page "Patient Consent", handle `patient-consent`, page `154977501390`, body = today's built-in wording (2,140 chars, 8 sections).
+3. Cloud Run `SCOPES` env updated (revision `00008-cqt`).
+4. Migration 006 on prod `alledrops_quiz` as `postgres` after backup `1796729449272`; owner postgres, `alledrops_app` SELECT+INSERT only (recorded in the file header).
+5. `gcloud run deploy` from main → revision `alle-drops-quiz-app-00009-h92`, 100% traffic. `/health` 200; `/quiz-embed` serves `version: page-2026-12-08-5d8f65cd` (Shopify path, no fallback warnings in logs).
+
+Not done: the "edit one word, reload after 60 s" check (skipped so no unseen test wording gets a permanent locked row) and a test submit (needs Andrew's OK to delete the prod test row after). The store-admin token app was not given the new scope; only needed if the offline session ever fails.
+Follow-ups (deferred minors): sanitizer polish (quote-aware attributes, odd closing tags, length cap, `div` line breaks, Google Docs `<b style>` wrapper).
 
 ---
 
