@@ -17,7 +17,8 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const txProductHandle = url.searchParams.get('txProduct') ?? ''
 
   // Consent text + version label: hidden Shopify page -> DB snapshot -> built-in. Never throws.
-  // Empty shop skips Shopify inside resolveConsent. Already sanitized server-side.
+  // resolveConsent reads the shop from SHOPIFY_SHOP_DOMAIN (the storefront block sends no ?shop=);
+  // the caller value is only a dev fallback. Already sanitized server-side.
   const consent = await resolveConsent(shopDomain)
 
   // Per-response nonce for the inline config script. `jsonForScript` is what actually closes
