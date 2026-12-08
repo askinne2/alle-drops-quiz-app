@@ -22,7 +22,7 @@
  */
 
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
-import { unauthenticated } from "../shopify.server";
+import { getAdminClient, type AdminClient } from "../lib/shopify/admin-client.server";
 import { validateQuizData, type QuizSubmissionData } from "../lib/quiz-validation";
 import { findOrCreateCustomer } from "../lib/shopify/customers";
 import { updateNonPhiQuizMetafields } from "../lib/shopify/metafields";
@@ -108,39 +108,11 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
   let customerIdShopify: string | null = null;
   let customerLinkSkipped = false;
-  let admin: { graphql: (q: string, opts?: { variables?: Record<string, unknown> }) => Promise<{ json: () => Promise<unknown> }> } | null = null;
+  let admin: AdminClient | null = null;
 
   if (shop) {
-    try {
-      const result = await unauthenticated.admin(shop);
-      admin = result.admin as unknown as typeof admin;
-    } catch (authErr) {
-      console.warn("[submit] unauthenticated.admin failed, trying direct token:", (authErr as Error).message);
-      // Fall back to direct Admin API access token (works for single-shop deployments).
-      const directToken = process.env.SHOPIFY_ADMIN_ACCESS_TOKEN;
-      const directShop = process.env.SHOPIFY_SHOP_DOMAIN || shop;
-      if (directToken && directShop) {
-        const apiVersion = "2024-10";
-        admin = {
-          graphql: async (query: string, opts?: { variables?: Record<string, unknown> }) => {
-            const resp = await fetch(
-              `https://${directShop}/admin/api/${apiVersion}/graphql.json`,
-              {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  "X-Shopify-Access-Token": directToken,
-                },
-                body: JSON.stringify({ query, variables: opts?.variables ?? {} }),
-              }
-            );
-            return { json: () => resp.json() };
-          },
-        };
-      } else {
-        customerLinkSkipped = true;
-      }
-    }
+    admin = await getAdminClient(shop);
+    if (!admin) customerLinkSkipped = true;
 
     if (admin) {
       try {
