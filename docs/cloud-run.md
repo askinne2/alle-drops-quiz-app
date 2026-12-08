@@ -236,11 +236,13 @@ gcloud storage buckets add-iam-policy-binding gs://aod-quiz-uploads-prod \
 
 ## 9. Deploy
 
-Plain env goes through a file because `SCOPES` contains a comma. `env.yaml` (not committed):
+Plain env goes through a file because `SCOPES` contains a comma. `env.yaml` (not committed).
+`SCOPES` is read by `app/shopify.server.ts` and must match the app's TOML scopes, including
+`read_online_store_pages` for the consent page (§13):
 
 ```yaml
 SHOPIFY_APP_URL: "https://alle-drops-quiz-app-502519175239.us-east1.run.app"
-SCOPES: "read_customers,write_customers"
+SCOPES: "read_customers,write_customers,read_online_store_pages"
 SHOPIFY_API_KEY: "1af0c030f06eea4b8b46d3c006f431d3"
 SHOPIFY_SHOP_DOMAIN: "allergist-on-demand.myshopify.com"
 GCS_BUCKET_NAME: "aod-quiz-uploads-prod"
@@ -374,7 +376,7 @@ Checks:
 
 The quiz consent text comes from a hidden Shopify Page (handle `patient-consent`), read through the Admin API and snapshotted into the PHI database (`consent_versions`). Built-in wording (`app/lib/consent/builtin.ts`) is the last-resort fallback. Roll out in this order; nothing here has been run yet.
 
-1. Ship the new scope: `shopify app deploy --config=alledrops-production --allow-updates`. Then approve the scope update (`read_online_store_pages`) in the AOD store admin. Andrew tries as collaborator; if that is not possible, William or Robert approves.
+1. Ship the new scope: `shopify app deploy --config=alledrops-production --allow-updates`. Then approve the scope update (`read_online_store_pages`) in the AOD store admin. Andrew tries as collaborator; if that is not possible, William or Robert approves. Until the merchant approves it, the page read fails and the quiz silently serves the built-in text (logged as `[consent] shopify graphql errors` or a fallback warning, nothing patient-visible), so step 6 only passes after approval. Also add `read_online_store_pages` to `SCOPES` in `env.yaml` (§9) before the step 5 deploy.
 2. If the store-admin app "Alledrops Quiz App" is the token in use (secret `shopify-admin-access-token`), add `read_online_store_pages` to that app too.
 3. In the AOD store admin, create a page with handle `patient-consent` and set it to **Hidden** (not visible on the storefront). Paste today's wording from `BUILTIN_CONSENT_HTML` in `app/lib/consent/builtin.ts` so patients see no change at switch-over. Editor tip: keep to headings, paragraphs, lists and bold; anything else is stripped by the sanitizer.
 4. Merge the branch. Run `migrations/006_create_consent_versions.sql` on prod `alledrops_quiz` connected as `postgres`, with no `SET ROLE`, so `postgres` owns the table and `alledrops_app` holds only `SELECT, INSERT` (an owner keeps `UPDATE`/`DELETE`/`TRUNCATE`, which would unlock the rows). Then record the run in the file header.
@@ -384,3 +386,5 @@ The quiz consent text comes from a hidden Shopify Page (handle `patient-consent`
    - edit one word on the page, reload after 60 seconds, and the new text shows;
    - a test submit stores a `consent_version` that matches a row in `consent_versions`;
    - delete the test submission afterwards.
+
+Outage note: if the Shopify read fails or takes over 2.5 s, the quiz serves the newest **first-seen** snapshot from `consent_versions`, not necessarily the page's current text. Edge case: after edits A, then B, then a revert to A, the A row already exists, so an outage serves B until Shopify is reachable again.
