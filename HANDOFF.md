@@ -1,8 +1,10 @@
 # HANDOFF — AlleDrops Symptom Quiz
 
-## 2026-12-08 — progress check: Dr. Sullivan's Appointly email changed and he reviewed the policies; status email sent to AOD
+## 2026-12-08 — consent text now editable in Shopify and LIVE (rev `00009-h92`); AOD progress check; status email sent
 
-**Now:** Store still behind its password (`alledrops.com` 302 → `/password`). No code changed, Cloud Run untouched, nothing in Shopify edited (read-only check in Dia). Andrew sent a status email 12/8 and we're waiting on AOD.
+**Now:** The quiz consent text comes from the hidden Shopify page "Patient Consent" (`patient-consent`) and is live on Cloud Run revision `alle-drops-quiz-app-00009-h92` (see the "Editable consent page" section below). Not tested on prod: a live edit and a real submit. Store still behind its password (`alledrops.com` 302 → `/password`). Andrew sent a status email 12/8 and we're waiting on AOD. Session tab: AlleDrops Workspace → Sessions → 2026-12-08.
+
+_Previous headline (12/8 morning): progress check: Dr. Sullivan's Appointly email changed and he reviewed the policies; status email sent to AOD._
 
 **What moved since 12/1 (checked 12/8):**
 - **Appointly:** Dr. Sullivan's team email is now `ryan.sullivan@asallc.net`; it was `info@aod.services`. We don't know who changed it or when. Still on the **Free** plan, 1 booking, $0, so calendar sync and Meet links stay locked.
@@ -19,7 +21,7 @@
 - **Question:** who added the Legal Notice?
 
 **Next steps, in order:**
-1. **Owed by us:** change "thousands of U.S. allergists" to "many" in the Doc's Consent Text tab (2 min). Checked 12/8: the phrase is **not** in the app. `ConsentStep.tsx:30` has a shorter off-label sentence with no count, so no code change and no `CONSENT_VERSION` bump (still `draft-2026-08-09`). Separate, same kind of claim: "AOD has helped thousands of patients" on `/pages/about-us` is still flagged in `docs/STOREFRONT_CONTENT_AUDIT.md:115`.
+1. **Done by Andrew 12/8:** "thousands of U.S. allergists" → "many" in the Doc's Consent Text tab; Claude replied to William's 6/27 Doc comment (consent is the last quiz step, not checkout). Checked 12/8: the phrase is **not** in the app. `ConsentStep.tsx:30` has a shorter off-label sentence with no count, so no code change and no `CONSENT_VERSION` bump (still `draft-2026-08-09`). Separate, same kind of claim: "AOD has helped thousands of patients" on `/pages/about-us` is still flagged in `docs/STOREFRONT_CONTENT_AUDIT.md:115`.
 2. Wait for AOD's reply: blanks, Pro, old domains, Legal Notice. No chase.
 3. When blanks arrive: paste the approved Doc text into Shopify policies and remove the DRAFT lines and brackets. The Legal Notice needs the same treatment once someone claims it (~30 min).
 4. Launch-day list from 12/1 and 11/24 still stands: test booking + test order, password off, sitemap, GA4 Realtime check, $1,800 invoice.
