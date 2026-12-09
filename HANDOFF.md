@@ -1,5 +1,9 @@
 # HANDOFF — AlleDrops Symptom Quiz
 
+## 2026-12-09 — old-domain forwarding is AOD's own call
+
+Robert emailed 12/9, 9:31 AM ET, on thread `1a20d458e8870c85`. He set up forwarding of allergistondemand.com and aod.services to alledrops.com and is waiting for his team to confirm before he finishes it. **Andrew 12/9: the AOD team decides this themselves. No reply is needed from Andrew, and Andrew does no GoDaddy forwarding step.** This replaces "William decides whether the old domains forward" and the "If William says forward: in GoDaddy…" step below. Still owed by AOD: the highlighted policy blanks and approval, and Jean's Legal Notice update. Next check 12/15.
+
 ## 2026-12-08 — consent text now editable in Shopify and LIVE (rev `00009-h92`); AOD progress check; status email sent
 
 **Now:** The quiz consent text comes from the hidden Shopify page "Patient Consent" (`patient-consent`) and is live on Cloud Run revision `alle-drops-quiz-app-00009-h92` (see the "Editable consent page" section below). Not tested on prod: a live edit and a real submit. Store still behind its password (`alledrops.com` 302 → `/password`). Andrew sent a status email 12/8 and we're waiting on AOD. Session tab: AlleDrops Workspace → Sessions → 2026-12-08.
