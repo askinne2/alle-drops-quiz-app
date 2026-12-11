@@ -1,5 +1,32 @@
 # HANDOFF — AlleDrops Symptom Quiz
 
+## 2026-12-11 — all policies done and live in Shopify (NPP visible, Legal Notice fixed); launch now waits only on domain forwarding and Dr. Sullivan's Appointly calendar
+
+_Previous headline (12/9): old-domain forwarding is AOD's own call._
+
+Session tab: AlleDrops Workspace → Sessions → 2026-12-11. Store is still behind its password; the 24-hour cancel rule isn't in the quiz consent yet.
+
+### Policies: the approved Google Doc is final; Jean's Word doc is superseded
+
+**Source of truth:** policy Google Doc `1qSViJDO37OAERtK4we8ODGSFXTlZfUVYqinLcISrYo4`, tabs approved by William 12/10 (last edit by him 12/10 6:49 PM, the edit that added the long "NPP" tab). Checked in Dia 12/11: Refund, Shipping, ToS and Contact in Shopify match the Doc word for word. Privacy Policy matches too, except it fills [NPP URL] with `https://alledrops.com/pages/notice-of-privacy-practices` (plain text, not a link).
+
+**Jean's Word doc** ("AOD_Legal_Policies_Revised (1).docx", dated 11/30, forwarded by William 12/11, msg `1a263c28f5a547e3`) was written before William's edits. Andrew 12/11: don't use it and don't raise its differences with AOD. It had Texas law vs NC, Jean as Privacy Officer vs Robert, and a 919-940 phone typo. Comparison notes: scratchpad `alledrops-policy-reconcile/RECONCILE.md` (session-only).
+
+**NPP:** use the **long** version (the "NPP" tab William added 12/10). It's already the body of Shopify page `154456588494` (`/pages/notice-of-privacy-practices`), still **Hidden**. Andrew made it Visible 12/11 5:03 AM EST.
+
+**Key contacts** (William 12/8, msg `1a25736babef1325`): recorded in the vault, `30-Clients/Allergist-On-Demand.md` → Key Contacts. Robert Leiske is Privacy Officer; patient email help@alledrops.com; phone (919) 240-7556.
+
+**Done 12/11:** NPP page set to **Visible** by Andrew (5:03 AM EST). **Legal Notice replaced** (Claude, on Andrew's ask): it now uses Jean's 11/30 Legal Notice wording with the approved contact details: entity Allergist on Demand, LLC; (919) 240-7556; help@alledrops.com; privacy inquiries go to Robert Leiske at privacy@alledrops.com. The DRAFT label and the unconfirmed asallc.net emails are gone. "Last Updated: December 11, 2026". Saved and checked after a reload. Andrew's reasoning: AOD's team will manage the store themselves later.
+
+**Email sent by Andrew 12/11** (reply to William's Fw on `1a263c28f5a547e3`): the policies are all set and live; only the domain forwarding (Robert) and Dr. Sullivan's Appointly calendar are left before launch.
+
+**Still open before launch:**
+1. (done) NPP visible.
+2. (done) Legal Notice.
+3. Appointly: Dr. Sullivan still has to sign in to Google through Appointly (Robert is setting up a call). William calls it the last item before launch.
+4. Approved Treatment Policy (24-hour cancel rule) isn't in the live quiz consent yet (still `page-2026-12-08-5d8f65cd`).
+5. Old domains: William confirmed 12/10–12/11 that all of them forward to alledrops.com. Robert is doing it; nothing for Andrew.
+
 ## 2026-12-09 — old-domain forwarding is AOD's own call
 
 Robert emailed 12/9, 9:31 AM ET, on thread `1a20d458e8870c85`. He set up forwarding of allergistondemand.com and aod.services to alledrops.com and is waiting for his team to confirm before he finishes it. **Andrew 12/9: the AOD team decides this themselves. No reply is needed from Andrew, and Andrew does no GoDaddy forwarding step.** This replaces "William decides whether the old domains forward" and the "If William says forward: in GoDaddy…" step below. Still owed by AOD: the highlighted policy blanks and approval, and Jean's Legal Notice update. Next check 12/15.
